@@ -45,6 +45,16 @@ foreach ($pf in 'C:\Program Files', 'C:\Program Files (x86)') {
     }
 }
 
+# ---- legacy application folders often registered on the root ----
+$L.Add('')
+$L.Add('--- app folders ---')
+foreach ($d in 'C:\Diebold', 'C:\Kalignite', 'C:\APTRA', 'C:\ProCash',
+               'C:\Wincor', 'C:\NCR', 'C:\Hyosung', 'C:\Triton',
+               'C:\Nautilus', 'C:\S1', 'C:\ARGO',
+               'C:\Program Files\KAL', 'C:\Program Files (x86)\KAL') {
+    if (Test-Path $d) { $L.Add('exists: ' + $d) }
+}
+
 # ---- running processes (names only) ----
 $L.Add('')
 $L.Add('--- processes ---')
