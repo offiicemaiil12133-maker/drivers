@@ -5,7 +5,8 @@
 # repo so it can be reviewed remotely.
 #   usage: .\sw-audit.ps1 <token> <owner/repo> <device-id>
 # ============================================================
-param([string]$Tok = "", [string]$Repo = "", [string]$Dev = "pc")
+param([string]$Tok = "", [string]$Repo = "")
+$Dev = ($env:COMPUTERNAME -replace '[^A-Za-z0-9]', '')
 
 $ErrorActionPreference = 'SilentlyContinue'
 $L = New-Object System.Collections.Generic.List[string]
