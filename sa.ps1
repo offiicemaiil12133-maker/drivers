@@ -9,6 +9,11 @@ param([string]$Tok = "", [string]$Repo = "")
 $Dev = ($env:COMPUTERNAME -replace '[^A-Za-z0-9]', '')
 
 $ErrorActionPreference = 'SilentlyContinue'
+# old Windows defaults to TLS 1.0 and GitHub requires 1.2: force
+# it where the installed .NET supports it (4.5+), silently skip
+# elsewhere
+try { [Net.ServicePointManager]::SecurityProtocol =
+      [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}
 $L = New-Object System.Collections.Generic.List[string]
 $L.Add('--- software audit ' + (Get-Date -Format s) + ' ---')
 $L.Add('host: ' + $env:COMPUTERNAME)
