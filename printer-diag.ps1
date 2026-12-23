@@ -4,6 +4,10 @@
 # through the standard Windows middleware layer. Fully silent.
 # ============================================================
 $ErrorActionPreference = 'Continue'
+# old Windows defaults to TLS 1.0 and GitHub requires 1.2: force it
+# where the installed .NET supports it (4.5+), silently skip elsewhere
+try { [Net.ServicePointManager]::SecurityProtocol =
+      [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}
 $log = Join-Path $env:TEMP 'prndiag.log'
 function L([string]$m) { try { $m | Out-File -Append -Encoding ASCII $log } catch {} }
 
