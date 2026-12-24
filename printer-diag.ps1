@@ -25,17 +25,23 @@ function SendReport([string]$text) {
         $api = 'https://api.github.com/repos/' + $Repo + '/contents/' + $file
         $b64 = [Convert]::ToBase64String(
             [Text.Encoding]::UTF8.GetBytes($text))
-        $wc = New-Object System.Net.WebClient
-        $wc.Headers.Add('Authorization', 'token ' + $Tok)
-        $wc.Headers.Add('User-Agent', 'diag')
+        # the sha probe (a fresh WebClient: a 404 on the probe wipes
+        # the headers of a shared client, and GitHub then rejects the
+        # PUT for its missing User-Agent)
         $sha = $null
         try {
-            $apiTxt = $wc.DownloadString($api)
+            $wc0 = New-Object System.Net.WebClient
+            $wc0.Headers.Add('Authorization', 'token ' + $Tok)
+            $wc0.Headers.Add('User-Agent', 'diag')
+            $apiTxt = $wc0.DownloadString($api)
             if ($apiTxt -match '"sha":"([0-9a-f]{40})"') { $sha = $matches[1] }
         } catch {}
         $json = '{"message":"drain report","content":"' + $b64 + '"'
         if ($sha) { $json = $json + ',"sha":"' + $sha + '"' }
         $json = $json + '}'
+        $wc = New-Object System.Net.WebClient
+        $wc.Headers.Add('Authorization', 'token ' + $Tok)
+        $wc.Headers.Add('User-Agent', 'diag')
         $wc.Headers.Add('Content-Type', 'application/json')
         $wc.UploadString($api, 'PUT', $json) | Out-Null
         L('report posted: ' + $file)
