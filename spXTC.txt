@@ -1,0 +1,3 @@
+--- drain report 2026-12-23T17:04:07 ---
+host: XTC
+no XFS middleware found - drain not possible
